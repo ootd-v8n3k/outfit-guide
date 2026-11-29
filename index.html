@@ -1285,6 +1285,36 @@ details.wsum44 .wsum{margin:6px 0 0;background:var(--soft);border-radius:12px;pa
 .fr44{color:var(--sub2)}
 .buy44 .gbc{background:var(--soft);border-radius:14px;padding:12px 14px;margin-top:10px}
 .own44 .ownc{margin-top:6px}
+/* v86: 오래 쓰는 기본템(무엇을 살까 맨 위 · 검토 v86). 맨 위 하나의 사진 · 이름 · 가격 · 버튼 · 근거 줄이 1366×768 첫 화면 안. 2~5위는 같은 짜임의 작은 카드 두 칸씩 */
+.kb86{margin:12px 0 0}
+.gh1.kbh186{font-size:28px}
+.kbl86{margin:4px 0 10px;font-size:14.5px;color:var(--sub2);line-height:1.5}
+.kbc86{display:flex;gap:20px;align-items:flex-start;background:#fff;border-radius:20px;padding:16px 18px;min-width:0}
+.kbph86{flex:0 0 auto;display:block;width:120px;height:120px;border-radius:12px;overflow:hidden;background:var(--soft)}
+.kbph86 > img{width:100%;height:100%;object-fit:cover;display:block}
+.kbh86 .kbph86{width:240px;height:240px;border-radius:16px}
+.kbt86{flex:1 1 auto;min-width:0}
+.kbb86{display:inline-block;margin:0 0 4px;padding:2px 9px;border-radius:8px;background:var(--blueBg);color:var(--blueT);font-size:14px;font-weight:700}
+.kbn86{margin:0;font-size:18px;font-weight:800;color:var(--ink);letter-spacing:-.02em;line-height:1.35}
+.kbh86 .kbn86{font-size:24px}
+.kbq86{margin:2px 0 0;font-size:14px;color:var(--sub2);line-height:1.45}
+.kbpr86{margin:4px 0 0;font-size:13.5px;color:var(--sub);line-height:1.5}
+.kbpr86 b{font-size:17px;font-weight:800;color:var(--ink);margin-right:4px}
+.kbh86 .kbpr86 b{font-size:21px}
+.kbta86{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.kbta86 .pri44,.kbta86 .sb44{flex:0 0 auto;min-height:40px;border-radius:12px;font-size:14px;padding:0 14px}
+.kbh86 .kbta86 .pri44,.kbh86 .kbta86 .sb44{min-height:48px;font-size:16px;padding:0 18px}
+.kbw86{margin:8px 0 0;padding-left:18px;font-size:14px;color:var(--ink2);line-height:1.5}
+.kbw86 li + li{margin-top:2px}
+.kbg86{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:10px}
+.kbx86 .kbg86{margin:0}
+.kbe86{background:#fff;border-radius:20px;padding:14px 20px;margin:0;font-size:15px;color:var(--sub2)}
+.kbr86{margin:10px 2px 0;font-size:13.5px;color:var(--sub);line-height:1.5}
+.fold44.old86{margin-top:14px}
+.fold44.old86 > .fb44{background:var(--bg);margin:0 -20px;padding:2px 12px 14px;border-radius:0 0 20px 20px}
+/* v86: 무엇을 살까 화면 안의 13px 아래 글자를 13px로(같은 선택자를 쓰는 오늘 · 일주일 · 옷장 화면은 그대로라 #buyV 안에만) */
+#buyV .gbth .gl,#buyV .gl,#buyV .need63 .ns,#buyV .np figcaption,#buyV .gbd dt,#buyV .gsc45 dt,#buyV .need63 .nf,#buyV .nf64 summary,#buyV .pc67,#buyV .c67,#buyV .sz66 .cn,#buyV .noimg,#buyV .go62,#buyV .tf62 b,#buyV .ta62 b,#buyV .tk62 b,#buyV .tm62 b,#buyV .ta62 i,#buyV .tm62 li,#buyV .tm62 .wp,#buyV .need63 .ov66 summary,#buyV .plain.sm,#buyV .ownc button i,#buyV .ownf,#buyV .ownf button,#buyV .cap{font-size:13px}
+#buyV button[data-toset]{font-size:13px !important}
 @media (max-width:1023px){
 .wk44{grid-template-columns:repeat(4,minmax(0,1fr))}
 .wdb44,.bc44{grid-template-columns:minmax(0,1fr)}
@@ -5922,7 +5952,7 @@ function ownListHTML(skip){
   skip = skip || new Set();
   const a = [];
   for (const k in OWN.s) if (!skip.has(k)) a.push(['s:' + k, slotName(k) + (OWN.s[k] === 'no' ? ' 없음' : ' 있음')]);
-  for (const k in OWN.p) if (OWN.p[k] === 'own') { const p = PID[k.split('|')[0]], c = k.split('|')[1]; if (p) a.push(['p:' + k, shortName(p.name) + (c && c !== '?' ? ' · ' + (CN[c] || c) : '')]); }
+  for (const k in OWN.p) if (OWN.p[k] === 'own') { const p = PID[k.split('|')[0]] || KBP86[k.split('|')[0]], c = k.split('|')[1]; if (p) a.push(['p:' + k, shortName(p.name) + (c && c !== '?' ? ' · ' + (CN[c] || c) : '')]); }
   for (const k in OWN.x) { const [s0, s1] = k.split('>'); if (s0 && s1) a.push(['x:' + k, `${slotName(s0)} 자리에 ${slotName(s1)} 안 입음`]); }
   if (!a.length) return '';
   return `<div class="ownl"><span class="k">적어 둔 가진 옷 ${a.length}개 · 누르면 그 기록만 지움</span>` + a.map(([k, t]) => `<button type="button" class="plain sm" data-ownx="${esc(k)}">${esc(t)} ✕</button>`).join('') + '</div>';
@@ -6479,6 +6509,7 @@ function drawBuyV(){
   bv.querySelectorAll('[data-tab]').forEach(b => b.addEventListener('click', () => { st.mode = b.dataset.tab === 'week' ? 'week' : 'today'; bview = false; save(); window.scrollTo(0, 0); render(); }));
   bv.querySelectorAll('[data-jump]').forEach(b => b.addEventListener('click', () => jumpTo(b.dataset.jump)));
   bindOwn(bv, () => { reorder(); drawBuyV(); drawHead(); }); // v43: 머리글 내 옷장 N벌·바지 핏 모름도 바로(검토 v43 7번)
+  bv.querySelectorAll('[data-kbp86]').forEach(b => b.addEventListener('click', () => { const k = b.dataset.kbp86; if (!isPK(k)) return; OWN.p[k] = 'own'; saveO(); reorder(); drawBuyV(); drawHead(); })); /* v86: 액세서리 '이미 있어요' = 제품 표시(OWN.p '제품|색' = 'own'). 기록 모양 그대로 */
   // v44: 오늘·내일과 꾸밈 단계는 오늘의 코디와 같은 칸(진짜 칸을 눌러 줌), 접은 구간은 다시 그려도 펼친 채로, 코디 사진 실패는 갤러리처럼
   bindProx(bv);
   bv.querySelectorAll('details[data-f]').forEach(d => d.addEventListener('toggle', () => { if (d.open) BF44.add(d.dataset.f); else BF44.delete(d.dataset.f); }));
@@ -6678,7 +6709,7 @@ function gukbap(os){
   const noP = multi.filter(b => !b.r.p && b.g > cut).slice(0, 3).map(b => Object.assign(b, {ov: overOf(b.k, scope)}));
   // 하나만 사서는 완성되는 코디가 없는 옷(여러 사진에 나오지만 다른 옷도 같이 사야 함)
   const pair = multi.filter(b => b.r.p && !b.done && b.g > cut && !top.includes(b)).slice(0, 4);
-  return {scope, top, down, twin, noP, pair, single: list.filter(b => b.n === 1).sort((a, b) => b.g - a.g)};
+  return {scope, top, down, twin, noP, pair, single: list.filter(b => b.n === 1).sort((a, b) => b.g - a.g), all: list}; /* v86: 오래 쓰는 기본템(kb86)이 근거 수를 읽는 전체 목록(순위 · 점수는 그대로) */
 }
 // v27: 10만원이 넘어서 기본 추천에서 뺀 같은 종류·색 제품(사진 속 제품 먼저, 그다음 싼 것). 내 사이즈가 없는 건 뺌
 function overOf(slot, looks){
@@ -6686,6 +6717,37 @@ function overOf(slot, looks){
   return PRODUCTS.filter((p, i, a) => a.findIndex(q => q.id === p.id) === i && roleOf(p) && inSlot57(p, slot) && over(p) && !userSizeOut(p))
     .sort((a, b) => inLooks.has(b.id) - inLooks.has(a.id) || a.price - b.price).slice(0, 2)
     .map(p => ({p, same: looks.filter(L => L.spots.some(s => s.id === p.id)).length}));
+}
+// v86(검토 v86 제안 통과 · 지시문 v86): '오래 쓰는 기본템' = 무엇을 살까 맨 위 목록. 코디 수 순위(gukbap)와 따로 정해 둔 순서의 표(제품 자료처럼 코드 안 · 개인 정보 없음).
+//   옷 · 신발 줄: 가진 옷(ownedSlots)에 같은 역할이 있으면 뺌(drop = 종류 또는 종류|색). 근거 수는 gukbap 목록 길이 그대로(모든 기온 · 단계 · 단계 가중치 없음).
+//   액세서리 줄(acc): 코디 판정에 안 넣음. '이미 있어요'는 제품 표시(OWN.p['제품|색'] = 'own', isPK · 기록 모양 그대로)로만.
+//   순서 = 가진 옷과 관계없는 역할(0) → 가진 옷에 near 종류가 있는 역할(1) → 액세서리(2), 같으면 표 순서. 날짜 · 날씨 · 단계로 다시 셈하지 않음.
+//   가격 · 사실은 상품 페이지(시계는 카시오 페이지)에서 읽은 날(checked)과 같이. img = 얼굴 없는 제품 사진(msscdn images/ 뒤 경로)
+const KB86 = [
+  {k: '더비|블랙', drop: ['더비', '로퍼', '옥스포드'], near: [], rn: '가죽 구두', id: '2735953', name: '킨치 OFFICE - 111 (a)', price: 207200, checked: '2026-11-28',
+    img: 'goods_img/20220823/2735953/2735953_17488279332928_500.png', fact: '겉 · 안 소가죽, 가죽 밑창 + 비브람, 만드는 방식 Blake Welted', nochk: '밑창을 갈 수 있는지'},
+  {k: '터틀넥|크림', drop: [], near: ['터틀넥'], rn: '터틀넥', cnm: '크림색', id: '6639867', name: '무신사 스탠다드 메리노 울 파인게이지 터틀 넥 니트 [아이보리]', price: 42390, checked: '2026-11-28',
+    img: 'prd_img/20260609/6639867/detail_6639867_17871245968256_500.jpg', fact: '모 100%, 드라이클리닝, 보풀 주의', nochk: '오래 입은 뒤의 상태(후기 26개인 새 모델)'},
+  {k: '롱코트|그레이', drop: [], near: ['하프 코트', '롱코트'], vs: {'하프 코트': '기장이 더 긴 롱코트예요'}, rn: '롱코트', cnm: '회색', id: '2518438', name: '무신사 스탠다드 캐시미어 블렌드 오버사이즈 싱글 코트 [미디엄 그레이]', price: 109890, checked: '2026-11-28',
+    img: 'prd_img/20220427/2518438/detail_2518438_17657833247263_500.jpg', fact: '겉감 모 72% · 캐시미어 11% · 폴리에스터 13%, 드라이클리닝, 보풀 주의'},
+  {k: '슬랙스|블랙', drop: ['슬랙스|블랙', '슬랙스|그레이', '슬랙스|차콜'], near: ['슬랙스'], rn: '슬랙스', cnm: '검정', id: '1249603', name: '무신사 스탠다드 울 세미 와이드 히든 밴딩 슬랙스 [블랙]', price: 31090, checked: '2026-11-28',
+    img: 'prd_img/20191212/1249603/detail_1249603_2_500.jpg', fact: '겉감 모 96% · 폴리우레탄 4%'},
+  {acc: 1, col: '블랙', nm: '검정 가죽 벨트', id: '3434611', name: '아웃스탠딩 OSTD COWHIDE BELT_BLACK', price: 61200, checked: '2026-11-28',
+    img: 'goods_img/20230731/3434611/3434611_17688058257917_500.jpg', fact: '소가죽 100%'},
+  {acc: 1, col: '실버', nm: '메탈 밴드 시계', id: '2422444', name: '카시오 MTP-1303D-7AVDF', price: 76000, checked: '2026-11-28',
+    img: 'goods_img/20220316/2422444/2422444_2_500.jpg', src: '카시오 페이지(MTP-1303D-7AV)', fact: '스테인리스 스틸 밴드, 미네랄 글라스, 50m 방수, 전지 수명 약 3년', nochk: '무신사 페이지의 사양(그림으로만 있어요)'},
+  {acc: 1, col: '실버', nm: '은색 체인 목걸이', id: '4614655', name: '무신사 스탠다드 베이식 체인 네크리스 [실버]', price: 11490, checked: '2026-11-28',
+    img: 'goods_img/20241114/4614655/4614655_17555867531702_500.jpg', fact: '스테인리스 스틸'}];
+const KBP86 = Object.fromEntries(KB86.filter(r => r.acc).map(r => [r.id, r]));
+function kb86(os, G){
+  const base = k => k.replace(/^(?:테이퍼드|플레어) /, ''), mine = [...os].map(base), kd = k => k.split('|')[0], by = {}; (G.all || []).forEach(b => { by[b.k] = b; });
+  return KB86.map((r, i) => {
+    if (r.acc) return OWN.p[r.id + '|' + r.col] === 'own' ? null : {r, i, s: 2};
+    if (os.has(r.k) || mine.some(k => k === r.k || r.drop.includes(k) || r.drop.includes(kd(k)))) return null;
+    const b = by[r.k]; if (!b || !b.n) return null;
+    const oth = e => e.s.vari.some(y => y.slot !== r.k) || e.s.chk.some(y => y.slot !== r.k), rel = mine.filter(k => r.near.includes(kd(k)));
+    return {r, i, b, rel, s: rel.length ? 1 : 0, u: b.unlock.length, o: b.near.length + b.far.length, g: b.upg.length, ex: b.upg.filter(e => !oth(e)).length, n: b.n};
+  }).filter(Boolean).sort((a, c) => a.s - c.s || a.i - c.i);
 }
 // 코디 하나를 '살 옷 + 내 옷' 식으로(국밥템 카드 아래)
 function formulaOf(e, k, os){
@@ -6807,6 +6869,36 @@ const gkLv45 = (n, a, p) => [n - a ? `지금 단계 ${n - a}벌 × ${p}점` : ''
 // 구매 버튼 이름: 가는 곳이 실제 추천 상품 페이지(purl = 무신사 상품 번호 주소)라고 이름에 적음. 이 화면엔 검색 결과로 가는 링크가 없음(추천은 모두 상품 번호가 있음)
 const buyBtn44 = p => p && p.id ? `<a class="pri44" href="${purl(p.id)}" target="_blank" rel="noopener noreferrer">무신사 상품 페이지 열기 ↗</a>` : '';
 const fold44 = (f, sum, body, cls) => `<details class="fold44${cls ? ' ' + cls : ''}" data-f="${f}"${BF44.has(f) ? ' open' : ''}><summary>${sum}</summary><div class="fb44">${body}</div></details>`;
+// v86: '오래 쓰는 기본템' 그리기. 맨 위 하나 = 사진 · 이름 · 가격 · 버튼 · 근거 줄(1366×768 첫 화면 안), 2~5위 = 같은 짜임의 작은 카드, 6위부터는 접힌 '다음 후보'.
+//   사진을 눌러도 버튼과 같은 상품 페이지(새 탭). 단계 표시 · 오늘 날씨 글 없음. 수는 kb86(= gukbap 목록 길이) 그대로.
+//   '이미 있어요': 옷 · 신발은 지금 칩과 같은 동작(data-own · 모름 → OWN.s 종류|색 = 'similar'), 액세서리는 가진 옷 기록이 있을 때만(data-kbp86 → OWN.p 제품|색. 기록이 없을 때 누르면 hasOwn이 바뀌어 다른 화면이 달라짐)
+function kbHTML86(os, G, own){
+  const R = kb86(os, G), V = R.slice(0, 5), X = R.slice(5), kd = k => k.split('|')[0], ie = w => jongOf(w) ? '이에요' : '예요';
+  const lines = (z, i) => { const r = z.r, L = [];
+    if (r.acc) L.push('코디 판정에는 아직 안 들어가요');
+    else { const role = roleOfSlot(r.k), vb = role === 'shoes' ? '신' : '입', nn = RN[role] || '옷', kn = kd(r.k);
+      if (i) { const o = z.rel[0], d = o ? [r.vs && r.vs[kd(o)], o.split('|')[1] !== r.k.split('|')[1] && r.cnm ? '색이 ' + r.cnm + ie(r.cnm) : ''].filter(Boolean) : [];
+        L.push(!o ? `더하는 것: 내 옷장 기록에 없는 ${r.rn}${ie(r.rn)}` : d.length ? `가진 ${wwa(slotName(o))} 다른 점: ${d.join(' · ')}` : ''); }
+      if (z.g) { const sn = [...new Set(z.b.upg.map(e => e.x.state.sub).filter(Boolean).map(k => '내 ' + ownNm(k)))].slice(0, 2).join('·') || `내 다른 ${nn}`;
+        L.push(`지금은 ${wro(sn)} 대신 ${vb}는 코디 ${z.g}벌에 사진 속 ${kn}${jongOf(kn) ? '이' : '가'} 있어요.${z.ex ? ` 그중 ${z.ex}벌은 ${nn} 자리만 사진과 달라요.` : ''} 새로 입게 되는 코디는 ${z.u}벌이에요.`); }
+      else L.push(`이 ${nn}${jongOf(nn) ? '이' : '가'} 들어가는 코디 ${z.n}벌: 이것만 사면 새로 입게 되는 코디 ${z.u}벌${z.o ? ` · 다른 옷도 있어야 하는 코디 ${z.o}벌` : ''}`); }
+    L.push(`${r.src || '상품 페이지'}에 적힌 것: ${r.fact}`);
+    if (r.nochk) L.push('확인 못 함: ' + r.nochk);
+    return L.filter(Boolean); };
+  const card = (z, i, lz) => { const r = z.r, p = {id: r.id, name: r.name, img: IMG + r.img}, nm = r.acc ? r.nm : slotName(r.k), top = !i;
+    const ob = r.acc ? (own ? `<button type="button" class="sb44" data-kbp86="${esc(r.id + '|' + r.col)}">이미 있어요</button>` : '') : `<button type="button" class="sb44" data-own="${esc(r.k)}" data-v="모름">이미 있어요</button>`;
+    return `<div class="kbc86${top ? ' kbh86' : ''}" data-kb86="${esc(r.id)}"><a class="kbph86" href="${purl(r.id)}" target="_blank" rel="noopener noreferrer" aria-label="${esc(nm)} 상품 페이지 열기">${photo(p, top ? 240 : 160, lz)}</a>`
+      + `<div class="kbt86">${top ? '<p class="kbb86">하나만 산다면</p>' : ''}<p class="kbn86">${esc(nm)}</p><p class="kbq86">${esc(shortName(r.name))}</p>`
+      + `<p class="kbpr86"><b>${won(r.price)}</b> ${md(r.checked)} 확인 가격${top ? ' · 지금 가격은 상품 페이지에서 봐 주세요' : ''}</p>`
+      + `<div class="kbta86">${buyBtn44(p)}${ob}</div><ul class="kbw86">${lines(z, i).map(t => `<li>${esc(t)}</li>`).join('')}</ul></div></div>`; };
+  return `<section class="kb86" aria-label="오래 쓰는 기본템"><h1 class="gh1 kbh186" tabindex="-1"><span class="gtag44">국밥템</span>오래 쓰는 기본템</h1>`
+    + `<p class="kbl86">내 옷장에 맞춰 고른 목록이에요. 날씨나 단계를 바꿔도 그대로예요. 수는 모든 기온 · 단계의 코디 사진에서 센 거예요.${own ? '' : ' 가진 옷을 아직 안 적어서 옷이 하나도 없는 걸로 보고 셌어요.'} 가격은 확인한 날의 가격이에요.</p>`
+    + (V.length ? card(V[0], 0, '') + (V.length > 1 ? `<div class="kbg86">${V.slice(1).map((z, j) => card(z, j + 1, '')).join('')}</div>` : '')
+      : '<p class="kbe86">지금 옷장에 더할 기본템이 없어요. 가진 옷이 바뀌면 이 목록도 바뀌어요.</p>')
+    + (X.length ? fold44('kbx86', `다음 후보 ${X.length}개 <span class="cn">목록은 5개까지 보여 줘요</span>`, `<div class="kbg86">${X.map((z, j) => card(z, j + 5, 1)).join('')}</div>`, 'kbx86') : '')
+    + (R.length ? `<p class="kbr86">'이미 있어요'를 누르면 옷 · 신발은 같은 종류 · 색 옷을, 액세서리는 그 제품을 가진 걸로 적고 이 목록에서 빼요. 적은 건 맨 아래 '내 옷장 관리'에서 지울 수 있어요.</p>` : '')
+    + `<p class="kbr86">고른 기준: 무늬 없는 기본색 · 기본 형태 · 로고가 작음 / 내 옷장 코디에 여러 기온 · 단계로 쓰임 / 상품 페이지나 제조사 페이지에 적힌 소재 · 만드는 방식 · 관리 방법 / 가진 옷과 역할이 겹치면 빼거나 다른 점을 적음. 반지는 사이즈를 알아야 고를 수 있어서 넣지 않았어요.</p></section>`;
+}
 /* ---------- v63(검토 v63 C · 시험본 나만): '무엇을 살까' 맨 위 '이 단계를 입으려면 필요한 옷' ----------
    대상 = 고른 단계 사진 전부('내 취향 아님' 뺌). 이번 주 날씨에 맞는 사진 = 일주일 계획과 같은 기준(날짜마다 그날 체감 dayA(d).tOuter와 사진 체감 범위의 차이 o.dd ≤ 2).
    같은 사진이 여러 날짜에 맞아도 한 장으로 세고 맞는 날짜 수는 따로. 이번 주 날씨에 맞는 사진이 없으면 전체 사진으로 셈.
@@ -7056,8 +7148,8 @@ function gukbapHTML(){
   const h1 = !b0 ? (own ? '지금 하나만 산다면? 아직 고를 옷이 없어요' : '지금 하나만 산다면? 셀 코디가 없어요')
     : !own ? `가진 옷을 적기 전 1순위 · ${esc(n0)}` : b0.unlock.length ? `지금 하나만 산다면 ${esc(n0)}` : `코디 수는 그대로 · ${esc(wro(n0))} 분위기 바꾸기`;
   const S0 = G.top.map(gkSc45), dp = gkDp45(S0);
-  let h = `<div class="buy44"><div class="ghero bhero44"><div class="gh-top"><p class="kick">${$('#where').innerHTML}</p><div class="ctl">${px.day}</div></div>`
-    + `<div class="gh-mid"><h1 class="gh1 bh1" tabindex="-1"><span class="gtag44">국밥템</span>${h1}</h1><div class="ctl">${px.lv}</div></div></div>`
+  let h = `<div class="ghero bhero44"><div class="gh-top"><p class="kick">${$('#where').innerHTML}</p><div class="ctl">${px.day}</div></div>`
+    + `<div class="gh-mid"><p class="gh1 bh1 obh86"><span class="gtag44">국밥템</span>${h1}</p><div class="ctl">${px.lv}</div></div></div>`
     // v45: 카드 숫자 ①·②의 정의 그대로(①만 '코디가 생김', ②는 코디 수는 같고 칸이 사진과 같은 종류·색이 됨). 추천 0개면 찾았는데 없다고
     + need63HTML() + try62HTML(os) + try65HTML(os) // v63(검토 v63 C · D) · v65(검토 v65 C): 꾸꾸꾸 아래 적당히 꾸민 묶음
     + `<p class="bsub44">${!own ? `가진 옷을 아직 안 적어서 여러 코디 사진에 같이 나오는 옷 순서예요. 가진 옷을 적으면 내 옷장 기준으로 다시 셈`
@@ -7176,8 +7268,9 @@ function gukbapHTML(){
   if (own && G.single.length) low += fold44('single', `코디 하나에만 들어가서 뺀 옷 <b>${G.single.length}개</b>`, `<p class="cn">코디 하나에만 들어가서 국밥템에서 뺀 옷: ${G.single.slice(0, 6).map(b => esc(slotName(b.k))).join(', ')}${G.single.length > 6 ? ` 외 ${G.single.length - 6}개` : ''}</p>`);
   const scope = LOOKS.filter(L => (baseOf(L) >= 1 || TS.like[L.key]) && !TS.nope[L.key] && dist(L, A.tOuter) <= 6);
   // 가진 옷 체크·적기·적어 둔 기록·핏과 기장·기록 지우기: 기능 그대로 '내 옷장 관리' 하나로 묶어 맨 아래(내 옷장 창과 겹치는 기능)
-  low += fold44('own', `내 옷장 관리 <span class="cn">가진 옷 체크 · 적기 · 적어 둔 기록 · 핏과 기장 · 기록 지우기</span>`, ownChipsHTML(scope, os), 'own44');
-  return h + `<div class="blow44">${low}</div></div>`;
+  const own86 = fold44('own', `내 옷장 관리 <span class="cn">가진 옷 체크 · 적기 · 적어 둔 기록 · 핏과 기장 · 기록 지우기</span>`, ownChipsHTML(scope, os), 'own44');
+  /* v86: 맨 위 = 오래 쓰는 기본템(kbHTML86). 위의 머리 · 묶음 · 순위 카드 · 접은 구간(ref · over · single)은 내용 그대로 한 접힘('코디 수로 고른 목록') 안, 내 옷장 관리는 맨 아래 그대로 */
+  return `<div class="buy44">${kbHTML86(os, G, own)}` + fold44('old86', '코디 수로 고른 목록 · 예산 · 합계', h + (low ? `<div class="blow44">${low}</div>` : ''), 'old86') + `<div class="blow44">${own86}</div></div>`;
 }
 
 function drawBelow(){
