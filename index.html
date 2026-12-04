@@ -2921,8 +2921,8 @@ $('#fitB').addEventListener('click', () => showOwnEdit('fit'));
 $('#font').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; st.font = b.dataset.v || ''; save(); applyFont(); });
 $('#day').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; st.day = +b.dataset.v; if (st.day) st.dayD = today(); else delete st.dayD; st.shuffle = 0; PV = null; st.lookN = 0; st.grid = undefined; save(); syncSeg('day', st.day); if (wx && (wxSrc === 'cache' || wxSrc === 'est')) fallback(); render(); });
 $('#sens').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; st.sens = +b.dataset.v; save(); syncSeg('sens', st.sens); render(); });
-$('#start').addEventListener('change', e => { st.start = +e.target.value; if (st.end < st.start) { st.end = st.start; $('#end').value = st.end; } save(); render(); });
-$('#end').addEventListener('change', e => { st.end = +e.target.value; if (st.end < st.start) { st.start = st.end; $('#start').value = st.start; } save(); render(); });
+$('#start').addEventListener('change', e => { st.start = +e.target.value; if (st.end < st.start) { st.end = st.start; $('#end').value = st.end; } st.lookN = 0; /* v88: 시각을 바꾸면 순서가 새로 정해지니 '방금 본 코디' 자리는 처음으로 */ save(); render(); });
+$('#end').addEventListener('change', e => { st.end = +e.target.value; if (st.end < st.start) { st.start = st.end; $('#start').value = st.start; } st.lookN = 0; /* v88: 시각을 바꾸면 순서가 새로 정해지니 '방금 본 코디' 자리는 처음으로 */ save(); render(); });
 $('#lv').addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b) return;
   st.level = b.dataset.k; st.shuffle = 0; st.peek = false; st.lookN = 0; st.grid = undefined; save();
@@ -3196,7 +3196,9 @@ function analyse(dateArg){
   const gap69 = id2.length < idx.length;
   const g = k => id2.map(i => H[k][i]);
   const hours = id2.map(i => +H.time[i].slice(11,13));
-  const unkRain = !pv && (!!wx.est || g('precipitation_probability').every(x => x == null));
+  /* v88: 비 · 바람 · 날씨 요약은 외출 시간 전부로 셈(체감만 빈 시간도 비 · 바람은 빼지 않음). 시간표 줄(hours · feels · codes · prob)은 그대로 체감이 있는 시간만 */
+  const gA = k => idx.map(i => H[k][i]), hoursA = idx.map(i => +H.time[i].slice(11,13));
+  const unkRain = !pv && (!!wx.est || gA('precipitation_probability').every(x => x == null));
   let feels = g('apparent_temperature');
   // 예보가 없고 기온을 직접 골랐으면 그 값으로(낮에는 6° 더 따뜻하다고 봄). 미리보기도 같은 식, 비·바람은 없다고 봄
   const mtv = pv ? PV : wx.est ? st.mt : null, z = v => hours.map(() => v);
@@ -3204,15 +3206,16 @@ function analyse(dateArg){
   if (mtv != null) feels = hours.map(h => mtv + sw(h) - b0);
   const temps = mtv != null ? feels : g('temperature_2m'), prob = pv ? z(0) : g('precipitation_probability').map(x => x ?? 0),
         prec = pv ? z(0) : g('precipitation').map(x => x ?? 0), codes = pv ? z(1) : g('weather_code'), wind = pv ? z(2) : g('wind_speed_10m').map(x => x ?? 0), hum = pv ? z(50) : g('relative_humidity_2m');
+  const probA = pv ? prob : gA('precipitation_probability').map(x => x ?? 0), precA = pv ? prec : gA('precipitation').map(x => x ?? 0), codesA = pv ? codes : gA('weather_code'), windA = pv ? wind : gA('wind_speed_10m').map(x => x ?? 0);
   const tv = temps.filter(okv), hv = hum.filter(okv); // v69: 기온 · 습도도 빈 값을 뺌(하루 내내 비면 그 줄 · 그 값으로 하는 판단을 안 함 = null)
   const iMin = feels.indexOf(Math.min(...feels)), iMax = feels.indexOf(Math.max(...feels));
-  const pMax = Math.max(...prob), iP = prob.indexOf(pMax);
-  const precSum = prec.reduce((a,b) => a+b, 0);
+  const pMax = Math.max(...probA), iP = probA.indexOf(pMax);
+  const precSum = precA.reduce((a,b) => a+b, 0);
   const di = wx.daily.time.indexOf(date);
   const uv = di >= 0 && !pv ? wx.daily.uv_index_max[di] : null;
   const mins = t => t ? +t.slice(11,13) * 60 + +t.slice(14,16) : null;
   const sr = di >= 0 ? mins(wx.daily.sunrise[di]) : null, ss = di >= 0 ? mins(wx.daily.sunset[di]) : null;
-  const worst = codes.reduce((a,c) => sev(c) > sev(a) ? c : a, codes[0]);
+  const cN = codesA.filter(c => c != null), worst = cN.length ? cN.reduce((a,c) => sev(c) > sev(a) ? c : a, cN[0]) : codes.reduce((a,c) => sev(c) > sev(a) ? c : a, codes[0]); /* v88: 빈 날씨 값은 빼고 셈(첫 시간이 비어도 날씨 말이 사라지지 않음). 하나도 없으면 v87과 같은 값 */
   const adj = st.sens;
   return {
     date, s, e, fromNow, hours, feels, temps, prob, prec, codes,
@@ -3223,12 +3226,12 @@ function analyse(dateArg){
     tMinRaw: tv.length ? Math.min(...tv) : null, tMaxRaw: tv.length ? Math.max(...tv) : null,
     feelMinRaw: feels[iMin], feelMaxRaw: feels[iMax],
     diurnal: tv.length ? Math.max(...tv) - Math.min(...tv) : null,
-    pMax, hP: hours[iP], precSum,
-    rainy: precSum >= 1 || (pMax >= 60 && (precSum >= .3 || codes.some(c => isRainCode(c) && c > 55))), drizzle: codes.some(isRainCode) || precSum >= .1 || pMax >= 50,
+    pMax, hP: hoursA[iP], precSum,
+    rainy: precSum >= 1 || (pMax >= 60 && (precSum >= .3 || codesA.some(c => isRainCode(c) && c > 55))), drizzle: codesA.some(isRainCode) || precSum >= .1 || pMax >= 50,
     maybeRain: pMax >= 30,
-    snowy: codes.some(isSnowCode),
-    hSnow: hours[Math.max(0, codes.findIndex(isSnowCode))],
-    windMax: Math.max(...wind), humAvg: hv.length ? hv.reduce((a,b) => a+b, 0) / hv.length : null,
+    snowy: codesA.some(isSnowCode),
+    hSnow: hoursA[Math.max(0, codesA.findIndex(isSnowCode))],
+    windMax: Math.max(...windA), humAvg: hv.length ? hv.reduce((a,b) => a+b, 0) / hv.length : null,
     uv, worst, est: !!wx.est && !pv, unkRain, pv, gap69
   };
 }
@@ -4890,7 +4893,8 @@ function orderLooks(A, lv, sel){
 }
 // 이미 넘겨 본 앞부분은 그대로 두고 뒤만 새 순서로(보고 있는 사진이 갑자기 바뀌지 않게)
 function keepHead(fresh, n){
-  const sig = st.level + '|' + (curA ? curA.date : '') + '|' + (ownOn ? 'o' : 'a');
+  /* 외출 시작 · 끝 시각을 바꾸면 새로 연 것과 같은 순서로(바꾸기 전 첫 장을 붙잡지 않음). '오늘'에 시작 시각이 지나 지금 시각부터 세는 것은 설정이 아니라서 그대로 */
+  const sig = st.level + '|' + (curA ? curA.date : '') + '|' + (ownOn ? 'o' : 'a') + '|' + st.start + '-' + st.end;
   if (sig !== ordSig || !curOrder.length) { ordSig = sig; return fresh; }
   const head = curOrder.slice(0, n + 1).map(o => fresh.find(x => x.L.key === o.L.key)).filter(Boolean);
   // 예보가 바뀌어 본 사진이 오늘 날씨 밖으로 밀려났으면(맞는 코디 ↔ 참고 코디) 그냥 새 순서로
@@ -5105,8 +5109,19 @@ function ao52HTML(o, A, dw){
     + (alt ? row('다른 겉옷', esc(alt)) : '')
     + `</dl>${adj ? `<p class="fn">기준 온도는 ${esc(dw || dwOf())} 체감 온도에 체질 보정(${adj > 0 ? '+' : ''}${r0(adj)}°)을 더한 추천용 값이에요. 실제 바깥 온도와 달라요.</p>` : ''}</div>`;
 }
+/* v88: 이 코디에서 실제로 신을 내 신발. 두께 알림(lookFlags)과 같은 칸 거름(고른 살 옷 · 같은 제품 · 세탁 중 · 아무 종류 칸 · 안 가진 칸은 빼고)과 같은 벌(vk/vi).
+   ws = {req, st, os}: 오늘의 코디는 o.own.req + x.state, 일주일은 그날 req + x.ds. 이름은 앱의 '내 ○○' 이름, 소재는 사용자가 적은 값만(이름 · 사진으로 짐작 안 함) */
+const WETMA = ['스웨이드', '캔버스', '메쉬'];
+function wornShoe(ws){
+  if (!ws || !ws.req) return null;
+  const x = ws.req.find(y => y.role === 'shoes'), s = x && ws.st(x);
+  if (!s || x.anyTop || x.anyKind || x.info || s.pick || s.lv === 4 || !(s.lv >= 2) || s.code === 'wash') return null;
+  const w = wearOf(Object.assign({}, x, {state: s}), ws.os || ownedSlots()); if (!w || !w.k) return null;
+  const its = ownItems(w.k), it = s.vk === w.k && s.vi != null ? its[s.vi] || its[0] : its[0];
+  return {nm: it ? itemNm(w.k, it) : '', ma: it && it.ma || ''};
+}
 // 그날 날씨와 사진이 다를 때 바꿀 점. 사진 속 제품은 그대로 두고 말로만 적는다
-function changeNotes(L, A, dw, ao){
+function changeNotes(L, A, dw, ao, ws){
   // v43: dw = 보는 날. 오늘의 코디에서 내일을 보면 '내일'(검토 v43 2번). 일주일 코디는 넘기지 않아 예전처럼 '오늘'
   dw = dw || '오늘';
   const n = [], T = TIP[L.tip] || TIP.coat;
@@ -5117,8 +5132,10 @@ function changeNotes(L, A, dw, ao){
   else if (A.tOuter > L.hi) n.push(`사진보다 조금 따뜻한 날(${deg(A.tOuter)}). 겉옷 앞을 열거나 안을 얇게`);
   if (A.tOuter <= -10) n.push('한파라 사진 그대로는 추워요. 발열 내의, 장갑, 귀까지 덮는 모자');
   const sh = L.spots.map(s => PID[s.id]).find(p => p && ROLE[p.id] === 'shoes');
+  const ms = A.rainy && !A.snowy ? wornShoe(ws) : null; /* v88: 비 소식엔 실제로 신을 내 신발(위 wornShoe). 내 신발이 없으면 v87과 같음 · 눈 문장은 그대로 */
   if (A.snowy) n.push(`눈 소식. ${sh ? (wetProne(sh) ? '사진 속 신발은 젖거나 미끄럽기 쉬워서' : '사진 속 신발 대신') : '신발은'} 고무 밑창 신발로`);
-  else if (A.rainy) n.push(`비 소식(${A.hP}시 ${A.pMax}%${A.precSum >= .1 ? ', ' + A.precSum.toFixed(1) + 'mm' : ''}). 우산 챙기고${sh && wetProne(sh) ? ', 사진 속 신발은 젖기 쉬워서 가죽·고무 신발로' : ' 밑단이 끌리지 않게'}`);
+  else if (A.rainy) { n.push(`비 소식(${A.hP}시 ${A.pMax}%${A.precSum >= .1 ? ', ' + A.precSum.toFixed(1) + 'mm' : ''}). 우산 챙기고${!ms && sh && wetProne(sh) ? ', 사진 속 신발은 젖기 쉬워서 가죽·고무 신발로' : ' 밑단이 끌리지 않게'}`);
+    if (ms && WETMA.includes(ms.ma)) n.push(`비가 오면 내 ${ms.nm}(${ms.ma})${jongOf(ms.nm) ? '이' : '가'} 젖기 쉬워요`); }
   else if (A.drizzle) n.push(`약한 비 소식(${A.hP}시 ${A.pMax}%). 접이식 우산이면 충분하고 신발은 그대로`);
   return n;
 }
@@ -7327,7 +7344,7 @@ function drawBelow(){
   const L = o.L, A = curA, N = curOrder.length;
   curLook = L;
   if (galOn()) { box.innerHTML = ''; drawTasteSet(); return; }
-  const notes = changeNotes(L, A, dwOf(), o.ao);
+  const notes = changeNotes(L, A, dwOf(), o.ao, o.own && {req: o.own.req, st: x => x.state}); /* v88: 비 소식에 실제로 신을 내 신발 */
   const ref = notes.length ? `<p class="reft"><b>${o.dd > 2 ? '참고 코디' : chgNm()}</b>${notes.map(esc).join('<br>')}</p>` : '';
   const P = abPair();
   // 많이 오는 비·눈일 때만 바꿔 신을 신발을 접어서. 사진 속 신발이 아님을 적는다
@@ -8359,7 +8376,7 @@ function dayDetail(p, os){
   if (!p.L) return `<div class="wdr44 wdr0">${head}<p class="msg card44">${p.skip ? '이날은 코디를 안 짜요. 위에서 단계를 고르면 다시 짜요.' : `이날 날씨(나갈 때 체감 ${deg(p.A.tOuter)})에 맞는 ${esc(LEVELS[p.lv].name)} 사진이 아직 없어서 다른 날씨 사진으로 억지로 채우지 않았어요. 위에서 단계를 바꾸면 그 단계 사진으로 짜요.`}</p></div>`;
   const keepA = curA; curA = p.A;
   // v44: '이날 바꿀 점'의 날씨 말도 그 날짜로(검토 v44 2번: 다른 날도 '오늘 7°엔'이었음)
-  const notes = changeNotes(p.L, p.A, wDw(p.d), p.o && p.o.ao), alts = ['wait', 'wash', 'buy', 'eta'].includes(p.status.code) ? dayAlts(p, os) : null;
+  const notes = changeNotes(p.L, p.A, wDw(p.d), p.o && p.o.ao, {req: p.status.req, st: x => x.ds, os}), alts = ['wait', 'wash', 'buy', 'eta'].includes(p.status.code) ? dayAlts(p, os) : null;
   const softP = p.status.req.some(x => x.ds.code === 'soft' || (x.ds.code === 'ok' && x.ds.lv === 3));
   const wc = (p.cand || []).filter(o => o.dd <= 2);
   // 상의가 두 벌이면 겉·안(오늘의 코디 listHTML42와 같은 기준)
